@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Bengaluru Tree Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- LOADING -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <h2>Loading Tree Census</h2>
+    <p>Processing geometry data, this may take a moment...</p>
+  </div>
+
+  <!-- APP -->
+  <div id="app" style="display:none">
+
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-content">
+        <div id="logo-block">
+          <div id="logo">Bengaluru Tree <span>Map</span></div>
+          <div id="logo-sub">BBMP Tree Census</div>
+        </div>
+
+        <div id="view-toggle">
+          <button id="btn-analytics" onclick="setViewMode('analytics')">Analytics</button>
+          <button id="btn-map" class="active" onclick="setViewMode('map')">Map</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="main">
+
+      <!-- ANALYTICS VIEW -->
+      <div id="analytics-view" class="content-wrapper" style="display:none;">
+        
+        <div class="analytics-header">
+          <h2 class="analytics-title">🌳 Tree Census <span>Insights</span></h2>
+          <p class="analytics-subtitle">Real-time analysis of Bengaluru's urban forest — powered by 600,000+ BBMP tree records.</p>
+        </div>
+        
+        <!-- Primary Stats -->
+        <div class="stats-row primary-stats">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16,185,129,0.15); color: #10b981;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2M9 18V8M1 22V12M23 22V6"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Trees</span>
+              <span class="stat-number" id="stat-total">--</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(167,139,250,0.15); color: #a78bfa;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10"/><path d="M12 2a15 15 0 0 0-4 10 15 15 0 0 0 4 10"/><path d="M2 12h20"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Unique Species</span>
+              <span class="stat-number" id="stat-species">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Stats -->
+        <div class="stats-row secondary-stats">
+          <div class="stat-card stat-small">
+            <div class="stat-icon" style="background: rgba(251,191,36,0.15); color: #fbbf24;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Wards Covered</span>
+              <span class="stat-number" id="stat-wards">--</span>
+            </div>
+          </div>
+          <div class="stat-card stat-small">
+            <div class="stat-icon" style="background: rgba(244,114,182,0.15); color: #f472b6;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Villages Covered</span>
+              <span class="stat-number" id="stat-villages">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Species Showcase -->
+        <div class="section-header">
+          <h3>Species Showcase</h3>
+          <p>Top species across the city, color-coded by identity. Click "Others" to expand all.</p>
+        </div>
+        <div id="species-grid" class="species-grid"></div>
+
+        <!-- Charts -->
+        <div class="section-header">
+          <h3>Visual Analytics</h3>
+          <p>Deep-dive into distribution patterns across species and wards.</p>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-panel">
+            <h4>Species Distribution</h4>
+            <div class="chart-wrap"><canvas id="speciesDoughnut"></canvas></div>
+          </div>
+          <div class="chart-panel">
+            <h4>Top Wards by Tree Count</h4>
+            <div class="chart-wrap"><canvas id="wardBarChart"></canvas></div>
+          </div>
+          <div class="chart-panel">
+            <h4>Species Diversity</h4>
+            <div class="chart-wrap"><canvas id="speciesPolar"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP VIEW -->
+      <div id="map-view" style="display:block;">
+        <div id="map-controls"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
